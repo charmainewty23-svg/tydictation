@@ -276,6 +276,7 @@
             if (!container) return;
             container.innerHTML = "";
             appendDictationTile(container, '🆕', 'New Vocab', () => selectTopic(NEW_VOCAB));
+            appendDictationTile(container, '📓', 'My Notebook', () => selectTopic(MY_NOTEBOOK));
             appendDictationTile(container, '📒', 'Error Book', () => openErrorBook(), { id: 'error-book-count', count: errorBook.length });
             SHEET_NAMES.forEach(cat => {
                 if (!categories[cat]) return;
@@ -579,6 +580,14 @@
                     }
                     else if (visible.length) updateMascot("These words don't have English yet. You can still read them in Revision.");
                     else updateMascot("This form's word bank is empty.");
+                } else if (currentTopic === MY_NOTEBOOK) {
+                    const visible = mnPracticeRows();
+                    const saved = typeof mnRows !== 'undefined' ? mnRows : [];
+                    if (!visible.length && mnScope !== 'all' && saved.length) {
+                        updateMascot('Nothing was added ' + (mnScope === 'yesterday' ? 'yesterday' : 'today') + '. Switch to All to practise your notebook.');
+                    }
+                    else if (visible.length) updateMascot("These notebook words don't have English yet. Type the English in My Notebook.");
+                    else updateMascot("Your notebook is empty. Add a word in My Notebook first.");
                 } else if (quizSource === 'errorbook') {
                     updateMascot("Your error book is empty. Miss a word in dictation and it will show up here.");
                 } else {
@@ -601,7 +610,9 @@
                 if (!withChinese.length) {
                     updateMascot(currentTopic === NEW_VOCAB
                         ? "Recitation shows the Chinese, then you type the English. Please add 中文 to these words first."
-                        : "These words don't have Chinese yet, so Recitation can't start.");
+                        : (currentTopic === MY_NOTEBOOK
+                            ? "Recitation shows the 中文, then you type the English. Add 中文 to these notebook words first — Cambridge fills it automatically when you save."
+                            : "These words don't have Chinese yet, so Recitation can't start."));
                     return;
                 }
                 allWords = withChinese;
@@ -610,7 +621,7 @@
             quizEpoch += 1;
             stopQuizAudio();
             quizMode = mode;
-            const limit = (currentTopic === NEW_VOCAB || quizSource === 'errorbook') ? allWords.length : 15;
+            const limit = (currentTopic === NEW_VOCAB || currentTopic === MY_NOTEBOOK || quizSource === 'errorbook') ? allWords.length : 15;
             quizWords = [...allWords].sort(() => 0.5 - Math.random()).slice(0, limit);
             quizIdx = 0;
             quizScore = 0;
@@ -947,11 +958,19 @@
         function showWordList(catName) {
             let words = catName === ERROR_BOOK ? errorBook.slice()
                 : catName === NEW_VOCAB ? nvPracticeRows().map(w => ({ en: String(w.en || '').trim(), zh: String(w.zh || '').trim() }))
+                : catName === MY_NOTEBOOK ? mnPracticeRows().map(w => ({ en: String(w.en || '').trim(), zh: String(w.zh || '').trim() }))
                 : categories[catName];
             if (!words || words.length === 0) {
-                updateMascot(catName === NEW_VOCAB && nvScope !== 'all' && nvRows.length
-                    ? ('Nothing was added ' + (nvScope === 'yesterday' ? 'yesterday' : 'today') + '. Switch to All.')
-                    : (catName === NEW_VOCAB ? "This form's word bank is empty." : "No words to revise yet."));
+                if (catName === MY_NOTEBOOK) {
+                    const saved = typeof mnRows !== 'undefined' ? mnRows : [];
+                    updateMascot(mnScope !== 'all' && saved.length
+                        ? ('Nothing was added ' + (mnScope === 'yesterday' ? 'yesterday' : 'today') + '. Switch to All.')
+                        : 'Your notebook is empty. Add your first word in My Notebook.');
+                } else {
+                    updateMascot(catName === NEW_VOCAB && nvScope !== 'all' && nvRows.length
+                        ? ('Nothing was added ' + (nvScope === 'yesterday' ? 'yesterday' : 'today') + '. Switch to All.')
+                        : (catName === NEW_VOCAB ? "This form's word bank is empty." : "No words to revise yet."));
+                }
                 return;
             }
 
@@ -979,9 +998,9 @@
                 ` : ''}
                 <div id="word-list-items" class="space-y-3">
                     ${words.map(w => `
-                        <div class="word-list-item">
+                        <div class="word-list-item${catName === MY_NOTEBOOK ? ' flex-wrap gap-2' : ''}">
                             <span class="font-bold text-2xl text-gray-800">${w.en ? escapeHtml(w.en) : '<span class="text-gray-300">English later</span>'}</span>
-                            <span class="text-gray-400 font-medium text-xl">${w.zh ? escapeHtml(w.zh) : ''}</span>
+                            <span class="text-gray-400 font-medium text-xl">${w.zh ? escapeHtml(w.zh) : ''}${catName === MY_NOTEBOOK && w.en ? ` <a href="${escapeHtml(cambridgeDictionaryUrl(w.en))}" target="_blank" rel="noopener noreferrer" class="ml-2 text-sm font-bold text-blue-600 underline">Cambridge Dictionary</a>` : ''}</span>
                         </div>
                     `).join('')}
                 </div>

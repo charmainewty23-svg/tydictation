@@ -3909,3 +3909,24 @@ where user_id = '3c922ca5-ab23-4a2b-8d05-22bcf4f0ae60';
   `R.VERSION`（`2.5.2`）不變。`sw.js` `CACHE_NAME` 升到
   **`learnity-pwa-v116`**。
 
+
+
+### 11.1 My Notebook（`supabase/my_notebook.sql`，2026-12 加）
+
+- Dictation Master 多一個 topic **📓 My Notebook**（`js/my-notebook.js`，`#mn-panel`）。
+  正式學校帳戶可以自己加英文生字溫書，跨裝置存喺 Supabase
+  `public.my_notebook_words`（只可以讀寫自己嗰啲字）。中文由
+  `/api/cambridge`（Cambridge Dictionary 英文–繁體中文）自動填，
+  學生可以揀意思 chip 或者人手改；英文必填，中文可以暫時空。
+  篩選同 New Vocab 一樣：**Added today**／**Added yesterday**／**All**
+  （Asia/Hong_Kong，只睇 `created_at`）。可以用 Listening／Recitation／
+  Revision 練習而家個範圍嘅字，**冇 15 字上限**。每個已存英文都有
+  Cambridge Dictionary 連結。
+- 訪客打開只會見到提示，要改用學校帳戶登入（唔可以 guest 用，亦唔會存字）。
+  老師 preview-as-student **唔會**寫入 notebook。老師自己嘅帳戶可以打開測試，
+  字會記喺老師自己嘅 `user_id`。呢個功能**唔加**落 Word Battle。
+- 老師要自己喺 project `mggnwzirjmibreimrwiq` 嘅 SQL editor 貼上
+  `supabase/my_notebook.sql`（先清空 editor；可重複跑；唔好再跑舊 incremental）。
+  學生唔使跑。表未建立時畫面會出 setup 提示。
+- `sw.js` `CACHE_NAME` 升到 **`learnity-pwa-v127`**，並將
+  `/js/my-notebook.js` 加咗入 `CORE_ASSETS`。

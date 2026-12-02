@@ -8,9 +8,10 @@
         const SHEET_NAMES = ["charity", "entertainment", "environmental issues", "family", "fashion", "festivals", "food and restaurants", "health", "housing", "law and order", "modern communication", "people", "animals and pets", "school", "Shopping", "social affairs", "MTR stations", "sports", "exam focus", "basics"];
 
         // Display-only label overrides (Sheet tab names stay untouched).
-        const TOPIC_LABELS = { "basics": "Basics", "New Vocab": "New Vocab", "Error Book": "Error Book" };
+        const TOPIC_LABELS = { "basics": "Basics", "New Vocab": "New Vocab", "My Notebook": "My Notebook", "Error Book": "Error Book" };
         function topicLabel(name) { return TOPIC_LABELS[name] || name; }
         const NEW_VOCAB = 'New Vocab';
+        const MY_NOTEBOOK = 'My Notebook';
         const ERROR_BOOK = 'Error Book';
         const SCHOOL_DOMAIN = "@lstyoungkhl.edu.hk";
         const ADMIN_EMAIL = "tywong@lstyoungkhl.edu.hk";
@@ -2590,7 +2591,9 @@
             if (typeof fluencyStopSpeech === 'function') fluencyStopSpeech();
             if (typeof DG !== 'undefined' && typeof DG.onLeaveView === 'function') DG.onLeaveView(viewId);
             const keepVocabPoll = (viewId === 'sub-category-view' || viewId === 'word-list-view') && currentTopic === NEW_VOCAB;
+            const keepNotebookPoll = (viewId === 'sub-category-view' || viewId === 'word-list-view') && currentTopic === MY_NOTEBOOK;
             if (!keepVocabPoll) nvStopPoll();
+            if (typeof mnStopPoll === 'function' && !keepNotebookPoll) mnStopPoll();
             if (window.lastFinalView) {
                 window.lastFinalView.remove();
                 window.lastFinalView = null;
@@ -2620,9 +2623,21 @@
                 else if (!sheetCategoriesLoading) loadAllCategoriesFromSheet();
             }
             if (viewId === 'sub-category-view') {
-                updateMascot(currentTopic === NEW_VOCAB ? "New Vocab keeps every word. Added today is just this lesson." : `Ready to practice ${currentTopic}? Pick an activity!`);
-                if (currentTopic === NEW_VOCAB) nvEnter();
-                else nvHide();
+                updateMascot(currentTopic === NEW_VOCAB
+                    ? "New Vocab keeps every word. Added today is just this lesson."
+                    : (currentTopic === MY_NOTEBOOK
+                        ? "My Notebook keeps the words you add. Added today is just this lesson."
+                        : `Ready to practice ${currentTopic}? Pick an activity!`));
+                if (currentTopic === NEW_VOCAB) {
+                    nvEnter();
+                    if (typeof mnHide === 'function') mnHide();
+                } else if (currentTopic === MY_NOTEBOOK) {
+                    nvHide();
+                    if (typeof mnEnter === 'function') mnEnter();
+                } else {
+                    nvHide();
+                    if (typeof mnHide === 'function') mnHide();
+                }
             }
             if (viewId === 'word-list-view') updateMascot("Here are the words for your revision.");
             if (viewId === 'fluency-view') updateMascot("Fluency Master — let's get talking!");

@@ -6,7 +6,7 @@
  * copy, while a cached copy is still used when the network is unavailable.
  * Bump CACHE_NAME when the precache list or offline behaviour changes.
  */
-const CACHE_NAME = 'learnity-pwa-v126';
+const CACHE_NAME = 'learnity-pwa-v127';
 
 const CORE_ASSETS = [
     '/index.html',
@@ -26,6 +26,7 @@ const CORE_ASSETS = [
     '/js/purrstack-battle.js',
     '/js/dictation.js',
     '/js/new-vocab.js',
+    '/js/my-notebook.js',
     '/js/grammar-quest.js',
     '/js/grammar/articles-data.js',
     '/js/grammar/indefinite-pronouns-data.js',
